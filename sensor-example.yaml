@@ -1,0 +1,20 @@
+# Command line sensor koji čita podatke iz Python skripte.
+# Dodaj u configuration.yaml pod command_line: ili u include datoteku.
+
+command_line:
+  - sensor:
+      name: photo_rotation_person_a
+      command: "python3 /config/python_scripts/gallery_sensor.py person_a"
+      value_template: "OK"
+      json_attributes:
+        - home
+        - work
+        - shopping
+        - outside
+        - sleep
+        - home_meta
+        - work_meta
+        - shopping_meta
+        - outside_meta
+        - sleep_meta
+      scan_interval: 3600

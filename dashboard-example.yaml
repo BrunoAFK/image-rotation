@@ -1,0 +1,36 @@
+# Primjer 1: samo slika (bez teksta), rotacija prema trenutnom kontekstu.
+# Trazi custom:button-card i sensor.photo_rotation_person_a atribute iz sensor-example.yaml.
+
+type: custom:button-card
+show_icon: false
+show_name: false
+show_label: true
+triggers_update:
+  - sensor.photo_rotation_person_a
+  - person.person_a
+  - binary_sensor.person_a_sleeping
+  - binary_sensor.person_a_working
+label: |
+  [[[ 
+    const person = states['person.person_a']?.state || '';
+    const sleeping = states['binary_sensor.person_a_sleeping']?.state === 'on';
+    const working = states['binary_sensor.person_a_working']?.state === 'on';
+
+    let folder;
+    if (sleeping) folder = 'sleep';
+    else if (working) folder = 'work';
+    else if (person === 'home') folder = 'home';
+    else folder = 'outside';
+
+    const attr = states['sensor.photo_rotation_person_a']?.attributes || {};
+    const raw = attr[folder] || '';
+    const slike = raw.split(',').map(s => s.trim()).filter(Boolean);
+
+    if (!slike.length) return `<p>Nema slika za folder: ${folder}</p>`;
+
+    const idx = Math.floor(Date.now() / 10000) % slike.length; // nova slika svakih 10s
+    const slika = slike[idx];
+    const src = `/local/photo_rotation/person_a/${folder}/${encodeURIComponent(slika)}?v=${idx}`;
+
+    return `<img src="${src}" style="width:100%;border-radius:12px;display:block;">`;
+  ]]]

@@ -1,0 +1,69 @@
+# Primjer 2: slika + lorem tekst, layout prema dimenzijama slike (ratio).
+# Trazi custom:button-card i sensor.photo_rotation_person_a atribute iz sensor-example.yaml.
+
+type: custom:button-card
+show_icon: false
+show_name: false
+show_label: true
+triggers_update:
+  - sensor.photo_rotation_person_a
+  - person.person_a
+  - binary_sensor.person_a_sleeping
+  - binary_sensor.person_a_working
+label: |
+  [[[
+    const person = states['person.person_a']?.state || '';
+    const sleeping = states['binary_sensor.person_a_sleeping']?.state === 'on';
+    const working = states['binary_sensor.person_a_working']?.state === 'on';
+
+    let folder;
+    if (sleeping) folder = 'sleep';
+    else if (working) folder = 'work';
+    else if (person === 'home') folder = 'home';
+    else folder = 'outside';
+
+    const attr = states['sensor.photo_rotation_person_a']?.attributes || {};
+    const raw = attr[folder] || '';
+    const metaByFolder = attr[`${folder}_meta`] || {};
+    const slike = raw.split(',').map(s => s.trim()).filter(Boolean);
+
+    if (!slike.length) return `<p>Nema slika za folder: ${folder}</p>`;
+
+    const idx = Math.floor(Date.now() / 10000) % slike.length;
+    const slika = slike[idx];
+    const src = `/local/photo_rotation/person_a/${folder}/${encodeURIComponent(slika)}?v=${idx}`;
+
+    const lorem = [
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+      'Vivamus luctus urna sed urna ultricies ac tempor dui sagittis.',
+      'In condimentum facilisis porta. Sed nec diam eu diam mattis viverra.',
+      'Nulla fringilla, orci ac euismod semper, magna diam porttitor mauris.',
+      'Aenean fermentum, elit eget tincidunt condimentum, eros ipsum rutrum orci.'
+    ];
+    const text = lorem[idx % lorem.length];
+
+    const meta = metaByFolder[slika] || {};
+    const ratio = Number(meta.ratio || 0);
+    const isPortrait = ratio > 0 && ratio < 0.9;
+
+    const textHtml = `
+      <div style="display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:8px;">
+        <p style="margin:0;font-size:15px;line-height:1.4;font-style:italic;">${text}</p>
+      </div>`;
+
+    if (isPortrait) {
+      return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;">
+        ${textHtml}
+        <div style="display:flex;align-items:center;justify-content:center;">
+          <img src="${src}" style="width:100%;max-height:62vh;object-fit:contain;border-radius:12px;display:block;">
+        </div>
+      </div>`;
+    }
+
+    return `<div style="display:grid;grid-template-columns:1fr;gap:10px;align-items:start;">
+      ${textHtml}
+      <div>
+        <img src="${src}" style="width:100%;max-height:46vh;object-fit:contain;border-radius:12px;display:block;">
+      </div>
+    </div>`;
+  ]]]
