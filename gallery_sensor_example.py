@@ -7,6 +7,7 @@ Vraća listu PNG slika po folderima i osnovni metadata payload.
 import glob
 import json
 import os
+import re
 import struct
 import sys
 
@@ -38,7 +39,15 @@ def orientation(width, height):
 
 def main():
     person = (sys.argv[1] if len(sys.argv) > 1 else "person_a").strip().lower()
-    base = os.path.join(BASE_DIR, person)
+    if not re.fullmatch(r"[a-z0-9_]+", person):
+        person = "person_a"
+
+    base_dir_real = os.path.realpath(BASE_DIR)
+    base = os.path.realpath(os.path.join(BASE_DIR, person))
+    if os.path.commonpath([base_dir_real, base]) != base_dir_real:
+        person = "person_a"
+        base = os.path.realpath(os.path.join(BASE_DIR, person))
+
     payload = {}
 
     for category in CATEGORIES:
